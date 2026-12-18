@@ -15,7 +15,7 @@ version: 4.1.1
 
 grade: stable
 confinement: strict
-base: core24
+base: core26
 compression: lzo
 
 platforms:
@@ -34,6 +34,20 @@ slots:
 
 parts:
 
+  # TEMPORARY (core26 testing): GIMP has no core26 build in the store yet, so
+  # build against the weekly gimp-experimental snap from GIMP's GitLab CI
+  # (https://www.gimp.org/downloads/devel/). Download gimp-experimental_<arch>.snap
+  # into the project directory first. Revert to `build-snaps: [gimp]` once a
+  # core26 gimp is published.
+  gimp-experimental:
+    plugin: dump
+    source: gimp-experimental_$CRAFT_ARCH_BUILD_FOR.snap
+    source-type: snap
+    organize:
+      '*': gimp-sdk/
+    prime:
+      - -*
+
   add-ld-library-path:
     plugin: dump
     source: gmic.conf/
@@ -45,16 +59,16 @@ parts:
     source: https://gmic.eu/get_file.php?file=source/gmic_$CRAFT_PROJECT_VERSION.tar.gz
     build-environment:
       - QT_SELECT: qt6
-      - PATH: /snap/gnome-46-2404-sdk/current/usr/bin${PATH:+:$PATH}
-      - XDG_DATA_DIRS: $CRAFT_STAGE/usr/share:/snap/gnome-46-2404-sdk/current/usr/share:/usr/share${XDG_DATA_DIRS:+:$XDG_DATA_DIRS}
-      - LD_LIBRARY_PATH: /snap/gnome-46-2404-sdk/current/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR:/snap/gnome-46-2404-sdk/current/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR:/snap/gnome-46-2404-sdk/current/usr/lib:/snap/gnome-46-2404-sdk/current/usr/lib/vala-current:/snap/gnome-46-2404-sdk/current/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/pulseaudio${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
-      - PKG_CONFIG_PATH: /snap/gnome-46-2404-sdk/current/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/pkgconfig:/snap/gnome-46-2404-sdk/current/usr/lib/pkgconfig:/snap/gnome-46-2404-sdk/current/usr/share/pkgconfig:${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}
-      - GETTEXTDATADIRS: /snap/gnome-46-2404-sdk/current/usr/share/gettext-current${GETTEXTDATADIRS:+:$GETTEXTDATADIRS}
-      - GDK_PIXBUF_MODULE_FILE: /snap/gnome-46-2404-sdk/current/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/gdk-pixbuf-current/loaders.cache
-      - ACLOCAL_PATH: /snap/gnome-46-2404-sdk/current/usr/share/aclocal${ACLOCAL_PATH:+:$ACLOCAL_PATH}
-      - PYTHONPATH: /snap/gnome-46-2404-sdk/current/usr/lib/python3.10:/snap/gnome-46-2404-sdk/current/usr/lib/python3/dist-packages:/snap/gnome-46-2404-sdk/current/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/gobject-introspection${PYTHONPATH:+:$PYTHONPATH}
-      - GI_TYPELIB_PATH: /snap/gnome-46-2404-sdk/current/usr/lib/girepository-1.0:/snap/gnome-46-2404-sdk/current/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/girepository-1.0${GI_TYPELIB_PATH:+:$GI_TYPELIB_PATH}
-      - CMAKE_PREFIX_PATH: $CRAFT_STAGE/usr:/snap/gnome-46-2404-sdk/current/usr${CMAKE_PREFIX_PATH:+:$CMAKE_PREFIX_PATH}
+      - PATH: /snap/gnome-core26-sdk/current/usr/bin${PATH:+:$PATH}
+      - XDG_DATA_DIRS: $CRAFT_STAGE/usr/share:/snap/gnome-core26-sdk/current/usr/share:/usr/share${XDG_DATA_DIRS:+:$XDG_DATA_DIRS}
+      - LD_LIBRARY_PATH: /snap/gnome-core26-sdk/current/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR:/snap/gnome-core26-sdk/current/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR:/snap/gnome-core26-sdk/current/usr/lib:/snap/gnome-core26-sdk/current/usr/lib/vala-current:/snap/gnome-core26-sdk/current/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/pulseaudio${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
+      - PKG_CONFIG_PATH: /snap/gnome-core26-sdk/current/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/pkgconfig:/snap/gnome-core26-sdk/current/usr/lib/pkgconfig:/snap/gnome-core26-sdk/current/usr/share/pkgconfig:${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}
+      - GETTEXTDATADIRS: /snap/gnome-core26-sdk/current/usr/share/gettext-current${GETTEXTDATADIRS:+:$GETTEXTDATADIRS}
+      - GDK_PIXBUF_MODULE_FILE: /snap/gnome-core26-sdk/current/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/gdk-pixbuf-current/loaders.cache
+      - ACLOCAL_PATH: /snap/gnome-core26-sdk/current/usr/share/aclocal${ACLOCAL_PATH:+:$ACLOCAL_PATH}
+      - PYTHONPATH: /snap/gnome-core26-sdk/current/usr/lib/python3/dist-packages:/snap/gnome-core26-sdk/current/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/gobject-introspection${PYTHONPATH:+:$PYTHONPATH}
+      - GI_TYPELIB_PATH: /snap/gnome-core26-sdk/current/usr/lib/girepository-1.0:/snap/gnome-core26-sdk/current/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/girepository-1.0${GI_TYPELIB_PATH:+:$GI_TYPELIB_PATH}
+      - CMAKE_PREFIX_PATH: $CRAFT_STAGE/usr:/snap/gnome-core26-sdk/current/usr${CMAKE_PREFIX_PATH:+:$CMAKE_PREFIX_PATH}
     build-packages:
       - cmake
       - libfftw3-dev
@@ -66,26 +80,26 @@ parts:
       - qt6-wayland-dev
       - qtchooser
       - wget
+    after: [gimp-experimental]
     build-snaps:
-      - gimp
-      - gnome-46-2404-sdk
+      - gnome-core26-sdk
     stage-packages:
-      - libcurl4
+      - libcurl4t64
       - libdouble-conversion3
       - libfftw3-double3
       - libffi8
-      - libgraphicsmagick-q16-3
-      - libgraphicsmagick++-q16-12
+      - libgraphicsmagick-q16-3t64
+      - libgraphicsmagick++-q16-12t64
       - libjpeg-turbo8
-      - libopencv-core406t64
-      - libopencv-highgui406t64
-      - libopencv-video406t64
+      - libopencv-core410
+      - libopencv-highgui410
+      - libopencv-video410
       - libopenexr-3-1-30
-      - libpng16-16
+      - libpng16-16t64
       - libqt6core6t64
-      - libqt6gui6t64
-      - libqt6network6t64
-      - libqt6widgets6t64
+      - libqt6gui6
+      - libqt6network6
+      - libqt6widgets6
       - qt6-wayland
     override-pull: |
       craftctl default
@@ -95,18 +109,15 @@ parts:
       make -C src CImg.h gmic_stdlib_community.h
 
       cd gmic-qt
-      # The CMakeLists.txt file hard-codes a minimum QT6 version of 6.5.0, which is not available
-      # in Noble. Testing confirms that things seem to work fine on the version in Noble (6.4.2).
-      sed -i "s|set(MIN_QT_VERSION 6.5.0)|set(MIN_QT_VERSION 6.4.0)|g" CMakeLists.txt
-
       mkdir build
       cd build
 
       mkdir gimp-pkgconfig
-      GIMP_PKGCONFIG=/snap/gimp/current/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/pkgconfig
+      GIMP_ROOT=$CRAFT_STAGE/gimp-sdk
+      GIMP_PKGCONFIG=$GIMP_ROOT/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/pkgconfig
       for pc in $(ls "${GIMP_PKGCONFIG}")
       do
-        sed 's|prefix=.*|prefix=/snap/gimp/current/usr|' "${GIMP_PKGCONFIG}/${pc}" > "gimp-pkgconfig/${pc}"
+        sed "s|prefix=.*|prefix=$GIMP_ROOT/usr|" "${GIMP_PKGCONFIG}/${pc}" > "gimp-pkgconfig/${pc}"
       done
       export PKG_CONFIG_PATH=$PWD/gimp-pkgconfig:$PKG_CONFIG_PATH
 
